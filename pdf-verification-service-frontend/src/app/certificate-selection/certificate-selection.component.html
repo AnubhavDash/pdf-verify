@@ -1,0 +1,52 @@
+<p>Please select the certificate of the printing component (file ending with .pem) to validate the digital signature of the PDFs</p>
+<form [formGroup]="importCertificateForm">
+  <input (change)="selectFile($event)" [maxlength]="36" accept=".pem" class="form-control form-control-monospace me-sm-3"
+         formControlName="certificate" id="certificate" type="file">
+</form>
+<div *ngIf="inProgress" class="pt-4">
+  <p>Please wait...</p>
+  <div class="spinner-border" role="status"></div>
+</div>
+<div *ngIf="certificateInfo" class="pt-4">
+  <table class="mt-lg-3 mb-lg-4 table table-bordered">
+    <tr>
+      <th>Field</th>
+      <th>Value</th>
+    </tr>
+    <tr>
+      <td>Subject</td>
+      <td>{{ certificateInfo.subject }}</td>
+    </tr>
+    <tr>
+      <td>Issuer</td>
+      <td>{{ certificateInfo.issuer }}</td>
+    </tr>
+    <tr>
+      <td>Valid from</td>
+      <td>{{ certificateInfo.validFrom }}</td>
+    </tr>
+    <tr>
+      <td>Valid to</td>
+      <td>{{ certificateInfo.validTo }}</td>
+    </tr>
+    <tr>
+      <td>Fingerprint</td>
+      <td>{{ certificateInfo.fingerprint }}</td>
+    </tr>
+  </table>
+  <form class="mb-lg-3">
+    <label>
+      <input type="checkbox" (change)="confirmValidity = !confirmValidity" [checked]="confirmValidity" class="form-check-input">I confirm that the
+      certificate is valid and corresponds to the one received from the cantonal administrator
+    </label>
+  </form>
+
+  <button (click)="validateCertificate()" [disabled]="!confirmValidity" class="btn btn-dark">Validate</button>
+</div>
+<div *ngIf="error" class="alert alert-danger mt-2" role="alert">
+  <em class="bi bi-exclamation-circle-fill error-icon">
+    <div class="mt-2 ms-2 error-msg">
+      Error occurred during certificate import. Please check logs.
+    </div>
+  </em>
+</div>

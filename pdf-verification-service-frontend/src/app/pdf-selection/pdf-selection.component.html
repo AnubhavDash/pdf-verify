@@ -1,0 +1,25 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
+
+<div *ngIf="!importInProgress" class="pt-4">
+  <p>Select the encrypted PDFs with the files ending with .aes</p>
+  <form [formGroup]="importPdfForm">
+    <input (change)="selectFiles($event)" [maxlength]="36" accept=".aes" class="form-control form-control-monospace me-sm-3"
+           formControlName="pdfsLocation" id="pdfsLocation" multiple type="file">
+    <button (click)="importPdfs()" [disabled]="!selectedFiles || selectedFiles.length === 0" class="btn btn-dark mt-3" type="submit">
+      Continue
+    </button>
+  </form>
+</div>
+<div *ngIf="importInProgress" class="pt-4">
+  <p>Please wait...</p>
+  <div class="spinner-border" role="status"></div>
+</div>
+<div *ngIf="error" class="alert alert-danger mt-2" role="alert">
+  <em class="bi bi-exclamation-circle-fill error-icon">
+    <div class="mt-2 ms-2 error-msg">
+      Error occurred while importing pdfs. Please check logs.
+    </div>
+  </em>
+</div>

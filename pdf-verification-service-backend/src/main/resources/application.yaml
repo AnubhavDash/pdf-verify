@@ -1,0 +1,24 @@
+#
+# (c) Copyright 2025 Swiss Post Ltd.
+#
+
+app:
+  directory:
+    output: output
+
+# Logging
+spring:
+  main:
+    banner-mode: LOG
+  output:
+    ansi:
+      enabled: always
+
+logging:
+  file:
+    name: logs/pdf-verification-service.log
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 0
+      file-name-pattern: ${LOG_FILE}.%d{yyyy-MM-dd}.%i.log
