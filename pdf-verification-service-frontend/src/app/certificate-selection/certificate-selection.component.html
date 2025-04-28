@@ -1,3 +1,7 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  -->
+
 <p>Please select the certificate of the printing component (file ending with .pem) to validate the digital signature of the PDFs</p>
 <form [formGroup]="importCertificateForm">
   <input (change)="selectFile($event)" [maxlength]="36" accept=".pem" class="form-control form-control-monospace me-sm-3"

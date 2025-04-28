@@ -1,3 +1,7 @@
+/*
+ * (c) Copyright 2025 Swiss Post Ltd.
+ */
+
 import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {PhaseService} from "../phase/phase.service";

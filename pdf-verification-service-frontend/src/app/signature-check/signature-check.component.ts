@@ -1,3 +1,7 @@
+/*
+ * (c) Copyright 2025 Swiss Post Ltd.
+ */
+
 import {Component, OnInit} from '@angular/core';
 import {NgForOf, NgIf} from "@angular/common";
 import {HttpClient} from '@angular/common/http';
