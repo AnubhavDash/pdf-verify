@@ -7,9 +7,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.security.cert.Certificate;
-import java.security.cert.CertificateEncodingException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
@@ -35,7 +32,13 @@ public class PemConverterService {
 				.map(s -> s.replace(CERTIFICATE_HEADER, ""))
 				.map(s -> s.replace(CERTIFICATE_FOOTER, ""))
 				.map(s -> s.replaceAll("\\s", ""))
-				.map(s -> Base64.getDecoder().decode(s))
+				.map(s -> {
+					try {
+						return Base64.getDecoder().decode(s);
+					} catch (IllegalArgumentException e) {
+						throw new PemConverterException(e);
+					}
+				})
 				.map(bytes -> {
 					try (final ByteArrayInputStream inputStream = new ByteArrayInputStream(bytes)) {
 						return (X509Certificate) certFactory.generateCertificate(inputStream);
@@ -43,26 +46,6 @@ public class PemConverterService {
 						throw new PemConverterException(e);
 					}
 				}).orElseThrow();
-	}
-
-	public String toPem(final Certificate certificate) {
-		checkNotNull(certificate);
-
-		try {
-			final Base64.Encoder encoder = Base64.getMimeEncoder(64, "\n".getBytes(StandardCharsets.UTF_8));
-
-			final StringBuilder builder = new StringBuilder();
-			builder.append(CERTIFICATE_HEADER);
-			builder.append("\n");
-			builder.append(new String(encoder.encode(certificate.getEncoded())));
-			builder.append("\n");
-			builder.append(CERTIFICATE_FOOTER);
-
-			return builder.toString();
-
-		} catch (final CertificateEncodingException e) {
-			throw new PemConverterException(e);
-		}
 	}
 
 	public static class PemConverterException extends RuntimeException {

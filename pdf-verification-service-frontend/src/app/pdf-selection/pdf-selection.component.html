@@ -16,10 +16,4 @@
   <p>Please wait...</p>
   <div class="spinner-border" role="status"></div>
 </div>
-<div *ngIf="error" class="alert alert-danger mt-2" role="alert">
-  <em class="bi bi-exclamation-circle-fill error-icon">
-    <div class="mt-2 ms-2 error-msg">
-      Error occurred while importing pdfs. Please check logs.
-    </div>
-  </em>
-</div>
+<app-error-widget [errorType]="errorType" [fileName]="fileName"/>
