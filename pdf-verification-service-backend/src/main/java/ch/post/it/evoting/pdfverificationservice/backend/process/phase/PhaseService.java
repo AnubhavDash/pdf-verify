@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.pdfverificationservice.backend.process.WorkingStorageRepository;
-import ch.post.it.evoting.pdfverificationservice.backend.process.decryption.DecryptionService;
 
 @Service
 public class PhaseService {
@@ -31,8 +30,8 @@ public class PhaseService {
 	}
 
 	public void setPhase(final Phase phase) {
-		LOGGER.info("Changin current phase. [phase: {}]", phase);
 		workingStorageRepository.putGlobalStorageKey(SESSION_PHASE_KEY, phase.name());
+		LOGGER.info("Changed current phase. [phase: {}]", phase);
 	}
 
 	public void deleteSession() {

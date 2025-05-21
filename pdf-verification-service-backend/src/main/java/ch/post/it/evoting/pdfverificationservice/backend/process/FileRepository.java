@@ -63,7 +63,7 @@ public class FileRepository {
 		checkNotNull(content);
 
 		final Path path = outputDirectory.resolve(fileName);
-		try (final OutputStream outputStream = Files.newOutputStream(path)){
+		try (final OutputStream outputStream = Files.newOutputStream(path)) {
 			content.transferTo(outputStream);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
@@ -100,7 +100,7 @@ public class FileRepository {
 
 	public ImmutableList<Path> listFiles(final Path directory) {
 		final Path path = outputDirectory.resolve(directory);
-		try (final Stream<Path> list = Files.list(path)){
+		try (final Stream<Path> list = Files.list(path)) {
 			return list.collect(ImmutableList.toImmutableList());
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
