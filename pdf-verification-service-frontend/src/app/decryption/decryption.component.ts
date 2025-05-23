@@ -65,11 +65,8 @@ export class DecryptionComponent {
     });
   }
 
-  pollProgress() {
-    interval(1000).pipe(
-      switchMap(() => this.http.get<number>(`${API_BASE_PATH}/decryption/progress`)),
-      tap(progress => this.decryptionProgress = progress),
-      takeWhile(progress => progress < 100, true)
-    ).subscribe();
+  togglePassword(event: MouseEvent) {
+    event.preventDefault();
+    this.showPassword = !this.showPassword;
   }
 }
