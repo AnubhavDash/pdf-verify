@@ -3,7 +3,7 @@
   "version": "1.5.0-0-SNAPSHOT",
   "author": "Swiss Post Ltd.",
   "license": "(c) Copyright 2025 Swiss Post Ltd.",
-  "description": "PDF Verification Tool",
+  "description": "PDF Verification Service",
   "main": "main.js",
   "scripts": {
     "test": "ng test",
