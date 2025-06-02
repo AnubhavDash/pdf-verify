@@ -1,9 +1,9 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {TestBed} from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
-import {DownloadService} from './download.service';
+import { DownloadService } from './download.service';
 
 describe('DownloadService', () => {
   let service: DownloadService;

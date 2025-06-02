@@ -7,7 +7,7 @@ const path = require('path');
 
 let child = null;
 function startBackend() {
-  child = require('child_process').spawn('embedded-jre\\bin\\java.exe', ['-jar', 'pdf-verification-service-backend.jar', '']);
+  child = require('child_process').spawn('resources\\embedded-jre\\bin\\java.exe', ['-jar', 'resources\\pdf-verification-service-backend-runnable.jar', '']);
   child.stderr.on('data', function (data) {
     console.log('error', data.toString());
   });
@@ -27,7 +27,7 @@ const prepareWindow = function () {
     },
   });
   mainWindow.maximize();
-  mainWindow.webContents.on('did-finish-load', () => mainWindow.setTitle('PDF Verification Tool'));
+  mainWindow.webContents.on('did-finish-load', () => mainWindow.setTitle('PDF Verification Service'));
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     {
       label: 'File',

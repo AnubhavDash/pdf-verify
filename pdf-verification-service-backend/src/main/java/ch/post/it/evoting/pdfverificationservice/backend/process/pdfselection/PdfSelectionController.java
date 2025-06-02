@@ -4,7 +4,6 @@
 package ch.post.it.evoting.pdfverificationservice.backend.process.pdfselection;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.NO_VALID_FILE_SELECTED;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -17,7 +16,6 @@ import org.springframework.web.multipart.MultipartRequest;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.pdfverificationservice.backend.RouteConstants;
-import ch.post.it.evoting.pdfverificationservice.backend.process.PdfException;
 
 @RestController
 @RequestMapping(RouteConstants.BASE_PATH + "/pdf")
@@ -44,10 +42,6 @@ public class PdfSelectionController {
 					}
 				}));
 
-		if (encryptedPdfs.isEmpty()) {
-			throw new PdfException(NO_VALID_FILE_SELECTED);
-		} else {
-			pdfSelectionService.savePdfs(encryptedPdfs);
-		}
+		pdfSelectionService.savePdfs(encryptedPdfs);
 	}
 }

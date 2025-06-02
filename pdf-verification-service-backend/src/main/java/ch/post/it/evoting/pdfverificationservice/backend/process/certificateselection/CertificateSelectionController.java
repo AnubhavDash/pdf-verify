@@ -25,6 +25,7 @@ public class CertificateSelectionController {
 		this.certificateSelectionService = certificateSelectionService;
 	}
 
+
 	@PostMapping(consumes = "multipart/form-data", produces = "application/json")
 	public CertificateInformationDto importCertificate(
 			@RequestParam("certificate")

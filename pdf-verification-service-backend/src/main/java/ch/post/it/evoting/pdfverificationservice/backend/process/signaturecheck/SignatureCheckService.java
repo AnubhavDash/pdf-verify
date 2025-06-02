@@ -94,6 +94,7 @@ public class SignatureCheckService {
 		}
 	}
 
+
 	public static class SignatureCheckServiceException extends RuntimeException {
 		public SignatureCheckServiceException(final Throwable cause) {
 			super(cause);

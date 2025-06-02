@@ -3,15 +3,10 @@
  */
 package ch.post.it.evoting.pdfverificationservice.backend.process;
 
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.ARCHIVE_CONTAINS_TOO_MANY_FILES;
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.ARCHIVE_WITH_SAME_NAME;
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.MISSING_P7;
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.MISSING_PDF;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -81,7 +76,7 @@ public class WorkingStorageRepository {
 						return mapper.readValue(s, new TypeReference<ImmutableMap<String, String>>() {
 						});
 					} catch (final JsonProcessingException e) {
-						throw new UncheckedIOException(e);
+						throw new WorkingStorageRepositoryException(e);
 					}
 				})
 				.orElse(ImmutableMap.emptyMap());
@@ -92,7 +87,7 @@ public class WorkingStorageRepository {
 		try {
 			fileRepository.writeFile(propertyFile, new ImmutableByteArray(mapper.writeValueAsBytes(map)));
 		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(e);
+			throw new WorkingStorageRepositoryException(e);
 		}
 	}
 
@@ -119,17 +114,12 @@ public class WorkingStorageRepository {
 		checkArgument(!fileName.isEmpty());
 		checkNotNull(fileContent);
 		final Path zipDirectory = Path.of(DECRYPTED_PDFS_DIRECTORY).resolve(zipName);
-		if (Files.exists(zipDirectory.getParent())) {
-			throw new PdfException(ARCHIVE_WITH_SAME_NAME, zipName);
-		}
 		fileRepository.createDirectory(zipDirectory);
 		fileRepository.writeFile(zipDirectory.resolve(fileName), fileContent);
 	}
 
 	public ImmutableList<Path> getEncryptedPdfsPathList() {
-		return fileRepository.listFiles(Path.of(ENCRYPTED_PDFS_DIRECTORY)).stream()
-				.filter(Files::isRegularFile)
-				.collect(ImmutableList.toImmutableList());
+		return fileRepository.listFiles(Path.of(ENCRYPTED_PDFS_DIRECTORY));
 	}
 
 	public ImmutableList<DecryptedPdfAndP7Path> getDecryptedPdfsPathList() {
@@ -137,16 +127,17 @@ public class WorkingStorageRepository {
 				.filter(Files::isDirectory)
 				.map(dir -> {
 					final ImmutableList<Path> paths = fileRepository.listFiles(Path.of(DECRYPTED_PDFS_DIRECTORY).resolve(dir.getFileName()));
-					if (paths.size() > 2) {
-						throw new PdfException(ARCHIVE_CONTAINS_TOO_MANY_FILES, dir.getFileName().toString());
-					}
-					final Path pdf = paths.stream().filter(path -> path.getFileName().toString().endsWith(".pdf")).findFirst().orElseThrow(
-							() -> new PdfException(MISSING_PDF, dir.getFileName().toString()));
-					final Path p7 = paths.stream().filter(path -> path.getFileName().toString().endsWith(".p7")).findFirst().orElseThrow(
-							() -> new PdfException(MISSING_P7, dir.getFileName().toString()));
+					final Path pdf = paths.stream().filter(path -> path.getFileName().toString().endsWith(".pdf")).findFirst().orElseThrow();
+					final Path p7 = paths.stream().filter(path -> path.getFileName().toString().endsWith(".p7")).findFirst().orElseThrow();
 					return new DecryptedPdfAndP7Path(pdf, p7);
 				})
 				.collect(ImmutableList.toImmutableList());
+	}
+
+	public static class WorkingStorageRepositoryException extends RuntimeException {
+		public WorkingStorageRepositoryException(final Throwable cause) {
+			super(cause);
+		}
 	}
 
 	public record DecryptedPdfAndP7Path(Path pdf, Path p7) {

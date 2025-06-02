@@ -74,7 +74,7 @@ public class DownloadService {
 			});
 
 		} catch (final IOException e) {
-			LOGGER.error("Zipping failed.");
+			LOGGER.error("Unzipping fails.");
 			throw new UncheckedIOException(e);
 		}
 		return new ImmutableByteArray(baos.toByteArray());

@@ -22,7 +22,7 @@ public class PdfVerificationServiceBackendApplication {
 	}
 
 	@Bean
-	public ObjectMapper objectMapper() {
+	public ObjectMapper objectMapper(){
 		return DomainObjectMapper.getNewInstance();
 	}
 

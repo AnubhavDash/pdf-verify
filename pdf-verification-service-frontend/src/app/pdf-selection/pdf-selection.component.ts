@@ -6,16 +6,14 @@ import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {PhaseService} from "../phase/phase.service";
 import {HttpClient} from "@angular/common/http";
-import {API_BASE_PATH, ErrorType, getErrorTypeFromString} from "../app.module";
+import {API_BASE_PATH} from "../app.module";
 import {NgIf} from "@angular/common";
-import {ErrorWidgetComponent} from "../error-widget/error-widget.component";
 
 @Component({
   selector: 'app-pdfs-upload',
   imports: [
     ReactiveFormsModule,
-    NgIf,
-    ErrorWidgetComponent
+    NgIf
   ],
   templateUrl: './pdf-selection.component.html',
   standalone: true,
@@ -24,8 +22,7 @@ export class PdfSelectionComponent {
 
   importPdfForm: FormGroup;
   importInProgress: boolean = false;
-  errorType: ErrorType | undefined = undefined;
-  fileName: string | undefined = undefined;
+  error: boolean = false;
   selectedFiles: FileList | undefined;
 
   constructor(private fb: FormBuilder, public phase: PhaseService, private http: HttpClient) {
@@ -42,8 +39,7 @@ export class PdfSelectionComponent {
 
   importPdfs() {
     if (this.selectedFiles) {
-      this.errorType = undefined;
-      this.fileName = undefined;
+      this.error = false;
       this.importInProgress = true;
       const formData: FormData = new FormData();
       for (let i = 0; i < this.selectedFiles.length; i++) {
@@ -51,18 +47,15 @@ export class PdfSelectionComponent {
         formData.append(file.name, file);
       }
       this.http.post(`${API_BASE_PATH}/pdf`, formData).subscribe({
-        next: () => {
+        next:() => {
           this.importInProgress = false;
           this.phase.update()
         },
-        error: (response) => {
+        error: ()=>{
           this.importInProgress = false;
-          this.errorType = getErrorTypeFromString(response.error.type);
-          this.fileName = response.error.fileName;
+          this.error = true;
         }
       });
     }
   }
-
-  protected readonly ErrorType = ErrorType;
 }

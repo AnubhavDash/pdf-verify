@@ -3,12 +3,11 @@
   -->
 
 <p *ngIf="isSignatureValid">All signatures are valid, here are the details:</p>
-<p *ngIf="!isSignatureValid">Fail to verify some signatures. Please check that you used the correct certificate and/or contact the cantonal
-  administrator.</p>
+<p *ngIf="!isSignatureValid">Fail to verify some signatures. Please check that you used the correct certificate and/or contact the cantonal administrator.</p>
 
 <table class="mt-lg-3 mb-lg-4 table table-bordered">
   <tr>
-    <th>File name ({{ this.signatures?.length }} files)</th>
+    <th>File name</th>
     <th>Signature check</th>
   </tr>
   <tr *ngFor="let row of this.signatures">

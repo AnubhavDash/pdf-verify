@@ -47,4 +47,10 @@
 
   <button (click)="validateCertificate()" [disabled]="!confirmValidity" class="btn btn-dark">Validate</button>
 </div>
-<app-error-widget [errorType]="errorType" [fileName]="undefined"/>
+<div *ngIf="error" class="alert alert-danger mt-2" role="alert">
+  <em class="bi bi-exclamation-circle-fill error-icon">
+    <div class="mt-2 ms-2 error-msg">
+      Error occurred during certificate import. Please check logs.
+    </div>
+  </em>
+</div>

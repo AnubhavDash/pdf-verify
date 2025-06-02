@@ -21,7 +21,7 @@
       ]
     }
   ],
-  "productName": "PdfVerificationTool",
+  "productName": "PdfVerificationService",
   "win": {
     "icon": "src/assets/pdf-decryption-and-verification-tool-logo.ico",
     "target": [
