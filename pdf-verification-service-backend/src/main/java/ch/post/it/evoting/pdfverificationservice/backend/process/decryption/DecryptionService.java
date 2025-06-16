@@ -96,6 +96,12 @@ public class DecryptionService {
 		}
 	}
 
+	/**
+	 * Runs the decryption process.
+	 *
+	 * @param password the password to decrypt the PDFs.
+	 */
+	@SuppressWarnings("java:S5042")
 	private void runDecryption(final char[] password) {
 		checkState(Phase.DECRYPTION.equals(phaseService.getSessionPhase()));
 
@@ -103,7 +109,7 @@ public class DecryptionService {
 		decryptionProgress.setMaxItemsCount(encryptedPdfsPathList.size());
 
 		encryptedPdfsPathList.forEach(sourcePath -> {
-			final String fileName = sourcePath.getFileName().toString().replaceAll("(.+?)\\.zip\\.aes$", "$1");
+			final String fileName = sourcePath.getFileName().toString().replaceAll("^(.*)\\.zip\\.aes$", "$1");
 			LOGGER.info("Decrypting pdf. [filename: {}]", fileName);
 
 			try (final InputStream inputStream = Files.newInputStream(sourcePath)) {
@@ -170,7 +176,6 @@ public class DecryptionService {
 	 */
 	public static class Progress {
 
-		private static final Logger LOGGER = LoggerFactory.getLogger(Progress.class);
 		private final AtomicInteger maxItemsCount = new AtomicInteger(0);
 		private final AtomicInteger currentItemsCount = new AtomicInteger(0);
 		private final AtomicBoolean isFinished = new AtomicBoolean(false);
