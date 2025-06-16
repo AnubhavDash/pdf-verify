@@ -5,18 +5,18 @@
 <div *ngIf="!decryptionInProgress" class="pt-4">
   <p>Enter the decryption password that you received from the cantonal administrator</p>
   <form *ngIf="!decryptionInProgress" [formGroup]="importForm">
-    <input type="password" class="form-control form-control-monospace me-sm-3" formControlName="password" placeholder="Password">
+    <input type="{{showPassword ? 'text' : 'password'}}"
+           class="form-control form-control-monospace me-sm-3"
+           formControlName="password"
+           placeholder="Password">
+    <a href="#" (click)="togglePassword($event)" class="d-block mt-2 text-decoration-underline">
+      {{ showPassword ? 'Hide' : 'Show' }} password
+    </a>
     <button (click)="submitPassword()" [disabled]="!importForm.valid" class="btn btn-dark mt-3">Decrypt & Verify</button>
   </form>
 </div>
 <div *ngIf="decryptionInProgress" class="pt-4">
-  <p>Decryption in progress please wait...</p>
+  <p>Decryption in progress please wait... ({{ decryptionProgress }}%)</p>
   <div class="spinner-border" role="status"></div>
 </div>
-<div *ngIf="error" class="alert alert-danger mt-2" role="alert">
-  <em class="bi bi-exclamation-circle-fill error-icon">
-    <div class="mt-2 ms-2 error-msg">
-      Password is not correct.
-    </div>
-  </em>
-</div>
+<app-error-widget [errorType]="errorType" [fileName]="fileName"/>

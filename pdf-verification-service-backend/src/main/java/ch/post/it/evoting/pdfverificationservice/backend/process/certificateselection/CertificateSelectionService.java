@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.pdfverificationservice.backend.process.certificateselection;
 
+import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.INVALID_CERTIFICATE;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -14,7 +15,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateEncodingException;
 import java.security.cert.X509Certificate;
-import java.time.ZoneId;
 import java.util.HexFormat;
 import java.util.Locale;
 
@@ -25,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.pdfverificationservice.backend.process.PdfException;
 import ch.post.it.evoting.pdfverificationservice.backend.process.PemConverterService;
 import ch.post.it.evoting.pdfverificationservice.backend.process.WorkingStorageRepository;
 import ch.post.it.evoting.pdfverificationservice.backend.process.phase.Phase;
@@ -68,7 +69,11 @@ public class CertificateSelectionService {
 			LOGGER.info("Certificate saved.");
 			return certificateInformationDto;
 
+		} catch (final PemConverterService.PemConverterException e) {
+			LOGGER.error("The certificate is invalid. [filename: {}]", certificateFile.getOriginalFilename());
+			throw new PdfException(INVALID_CERTIFICATE);
 		} catch (final IOException e) {
+			LOGGER.error("An unexpected IO error occurred. [filename: {}]", certificateFile.getOriginalFilename());
 			throw new UncheckedIOException(e);
 		}
 	}
