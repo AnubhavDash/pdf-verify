@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.pdf-verification-service</groupId>
 		<artifactId>pdf-verification-service</artifactId>
-		<version>1.5.0.0-RC10</version>
+		<version>1.5.0.0-RC11</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 
@@ -19,9 +19,9 @@
 
 	<properties>
 		<commons-lang3.version>3.17.0</commons-lang3.version>
-		<crypto-primitives.version>1.5.0.0-RC10</crypto-primitives.version>
+		<crypto-primitives.version>1.5.0.0-RC11</crypto-primitives.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.5.0.0-RC10</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.0.0-RC11</e-voting-libraries.version>
 		<guava.version>33.4.8-jre</guava.version>
 		<jackson.version>2.19.1</jackson.version>
 		<junit-jupiter.version>5.13.1</junit-jupiter.version>
