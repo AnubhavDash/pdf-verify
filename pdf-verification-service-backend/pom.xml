@@ -25,6 +25,7 @@
 		<guava.version>33.4.8-jre</guava.version>
 		<jackson.version>2.19.1</jackson.version>
 		<junit-jupiter.version>5.13.1</junit-jupiter.version>
+		<reproducible-build-maven-plugin.version>0.17.0</reproducible-build-maven-plugin.version>
 		<slf4j.version>2.0.17</slf4j.version>
 		<spring-boot.version>3.5.0</spring-boot.version>
 	</properties>
@@ -160,6 +161,19 @@
 								</requireMavenVersion>
 							</rules>
 						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>ch.galinet</groupId>
+				<artifactId>reproducible-build-maven-plugin</artifactId>
+				<version>${reproducible-build-maven-plugin.version}</version>
+				<executions>
+					<execution>
+						<id>strip-jar</id>
+						<goals>
+							<goal>strip-jar</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>
