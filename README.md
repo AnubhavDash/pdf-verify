@@ -2,11 +2,11 @@
 
 The PDF Verification Service is a small, standalone tool designed to decrypt symmetrically encrypted ZIP files that contain digitally signed PDF documents.
 
-The tool operates under the following assumptions
+The tool operates under the following assumptions:
 * The ZIP files are encrypted using symmetric authenticated encryption, as specified in the section "Streamable Symmetric Encryption and Decryption for Dataset Security" of the system specification.
 * The enclosed PDF files are digitally signed using the PKCS Cryptographic Message Syntax.
 
-he service first performs symmetric decryption of the ZIP file and then verifies the digital signatures of the contained PDF files using a trusted digital certificate.
+The service first performs symmetric decryption of the ZIP file and then verifies the digital signatures of the contained PDF files using a trusted digital certificate.
 
 ## Typical Use Case - Decryption and Signature Verification of PDF Voting Cards in the Print Office
 
