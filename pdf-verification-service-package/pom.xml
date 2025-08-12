@@ -22,11 +22,11 @@
 		<package.finalName>pdf-verification-service-${project.version}</package.finalName>
 		<download-maven-plugin.version>1.13.0</download-maven-plugin.version>
 		<maven-assembly-plugin.version>3.7.1</maven-assembly-plugin.version>
-		<openjdk-jre.version>jdk-21.0.7+6-jre</openjdk-jre.version>
+		<openjdk-jre.version>jdk-21.0.8+9-jre</openjdk-jre.version>
 		<openjdk-jre.win64.url>
-			https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.7%2B6/OpenJDK21U-jre_x64_windows_hotspot_21.0.7_6.zip
+			https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.8%2B9/OpenJDK21U-jre_x64_windows_hotspot_21.0.8_9.zip
 		</openjdk-jre.win64.url>
-		<openjdk-jre.win64.sha256>b2850a96293048ed3020f8bfca2d92a785ae9bf80c7d96bbfe3ec4ccf45aef98</openjdk-jre.win64.sha256>
+		<openjdk-jre.win64.sha256>238d74ec4ec9422d416fa98805ba375eecd8bc8f971bd0c61a21051a4fe42db8</openjdk-jre.win64.sha256>
 	</properties>
 
 	<dependencies>
