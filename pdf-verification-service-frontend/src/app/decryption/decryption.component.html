@@ -2,21 +2,25 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 
-<div *ngIf="!decryptionInProgress" class="pt-4">
-  <p>Enter the decryption password that you received from the cantonal administrator</p>
-  <form *ngIf="!decryptionInProgress" [formGroup]="importForm">
-    <input type="{{showPassword ? 'text' : 'password'}}"
-           class="form-control form-control-monospace me-sm-3"
-           formControlName="password"
-           placeholder="Password">
-    <a href="#" (click)="togglePassword($event)" class="d-block mt-2 text-decoration-underline">
-      {{ showPassword ? 'Hide' : 'Show' }} password
-    </a>
-    <button (click)="submitPassword()" [disabled]="!importForm.valid" class="btn btn-dark mt-3">Decrypt & Verify</button>
-  </form>
-</div>
-<div *ngIf="decryptionInProgress" class="pt-4">
-  <p>Decryption in progress please wait... ({{ decryptionProgress }}%)</p>
-  <div class="spinner-border" role="status"></div>
-</div>
+@if (!decryptionInProgress) {
+  <div class="pt-4">
+    <p>Enter the decryption password that you received from the cantonal administrator</p>
+    <form [formGroup]="importForm">
+      <input type="{{showPassword ? 'text' : 'password'}}"
+             class="form-control form-control-monospace me-sm-3"
+             formControlName="password"
+             placeholder="Password">
+      <a href="#" (click)="togglePassword($event)" class="d-block mt-2 text-decoration-underline">
+        {{ showPassword ? 'Hide' : 'Show' }} password
+      </a>
+      <button (click)="submitPassword()" [disabled]="!importForm.valid" class="btn btn-dark mt-3">Decrypt & Verify</button>
+    </form>
+  </div>
+} @else {
+  <div class="pt-4">
+    <p>Decryption in progress please wait... ({{ decryptionProgress }}%)</p>
+    <div class="spinner-border" role="status"></div>
+  </div>
+}
+
 <app-error-widget [errorType]="errorType" [fileName]="fileName"/>

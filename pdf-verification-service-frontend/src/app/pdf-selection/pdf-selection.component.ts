@@ -3,33 +3,33 @@
  */
 
 import {Component} from '@angular/core';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {PhaseService} from "../phase/phase.service";
 import {HttpClient} from "@angular/common/http";
-import {API_BASE_PATH, ErrorType, getErrorTypeFromString} from "../app.module";
-import {NgIf} from "@angular/common";
+import {API_BASE_PATH} from "../app.module";
 import {ErrorWidgetComponent} from "../error-widget/error-widget.component";
+import {ErrorType, getErrorTypeFromString} from "../error-widget/error-type";
 
 @Component({
   selector: 'app-pdfs-upload',
   imports: [
+    FormsModule,
     ReactiveFormsModule,
-    NgIf,
     ErrorWidgetComponent
   ],
   templateUrl: './pdf-selection.component.html',
   standalone: true,
 })
-export class PdfSelectionComponent {
+export class PDFSelectionComponent {
 
-  importPdfForm: FormGroup;
+  importPDFForm: FormGroup;
   importInProgress: boolean = false;
   errorType: ErrorType | undefined = undefined;
   fileName: string | undefined = undefined;
   selectedFiles: FileList | undefined;
 
-  constructor(private fb: FormBuilder, public phase: PhaseService, private http: HttpClient) {
-    this.importPdfForm = this.fb.group({
+  constructor(private readonly fb: FormBuilder, public phase: PhaseService, private readonly http: HttpClient) {
+    this.importPDFForm = this.fb.group({
       // eslint-disable-next-line @typescript-eslint/unbound-method
       pdfsLocation: ['', [Validators.required]]
     });
@@ -40,14 +40,13 @@ export class PdfSelectionComponent {
     this.selectedFiles = target.files as FileList;
   }
 
-  importPdfs() {
+  importPDFs() {
     if (this.selectedFiles) {
       this.errorType = undefined;
       this.fileName = undefined;
       this.importInProgress = true;
       const formData: FormData = new FormData();
-      for (let i = 0; i < this.selectedFiles.length; i++) {
-        const file: File = this.selectedFiles[i];
+      for (const file of this.selectedFiles) {
         formData.append(file.name, file);
       }
       this.http.post(`${API_BASE_PATH}/pdf`, formData).subscribe({
@@ -63,6 +62,4 @@ export class PdfSelectionComponent {
       });
     }
   }
-
-  protected readonly ErrorType = ErrorType;
 }

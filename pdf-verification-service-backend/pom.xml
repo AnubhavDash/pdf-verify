@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.pdf-verification-service</groupId>
 		<artifactId>pdf-verification-service</artifactId>
-		<version>1.5.0.1</version>
+		<version>1.5.1.0</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 
@@ -18,16 +18,16 @@
 	<name>PDF Verification Service - Backend</name>
 
 	<properties>
-		<commons-lang3.version>3.17.0</commons-lang3.version>
-		<crypto-primitives.version>1.5.0.0</crypto-primitives.version>
+		<commons-lang3.version>3.18.0</commons-lang3.version>
+		<crypto-primitives.version>1.5.1.0</crypto-primitives.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.5.0.1</e-voting-libraries.version>
+		<e-voting-libraries.version>1.5.1.0</e-voting-libraries.version>
 		<guava.version>33.4.8-jre</guava.version>
-		<jackson.version>2.19.1</jackson.version>
-		<junit-jupiter.version>5.13.1</junit-jupiter.version>
+		<jackson.version>2.19.2</jackson.version>
+		<junit-jupiter.version>5.13.4</junit-jupiter.version>
 		<reproducible-build-maven-plugin.version>0.17.0</reproducible-build-maven-plugin.version>
 		<slf4j.version>2.0.17</slf4j.version>
-		<spring-boot.version>3.5.0</spring-boot.version>
+		<spring-boot.version>3.5.4</spring-boot.version>
 	</properties>
 
 	<dependencies>
@@ -112,7 +112,7 @@
 				<version>${spring-boot-maven-plugin.version}</version>
 				<configuration>
 					<!-- The main class to start by executing java -jar -->
-					<mainClass>ch.post.it.evoting.pdfverificationservice.backend.PdfVerificationServiceBackendApplication</mainClass>
+					<mainClass>ch.post.it.evoting.pdfverificationservice.backend.PDFVerificationServiceBackendApplication</mainClass>
 					<classifier>runnable</classifier>
 				</configuration>
 				<executions>

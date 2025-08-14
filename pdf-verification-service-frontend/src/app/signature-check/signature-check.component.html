@@ -2,26 +2,33 @@
   ~ (c) Copyright 2025 Swiss Post Ltd.
   -->
 
-<p *ngIf="isSignatureValid">All signatures are valid, here are the details:</p>
-<p *ngIf="!isSignatureValid">Fail to verify some signatures. Please check that you used the correct certificate and/or contact the cantonal
-  administrator.</p>
+@if (isSignatureValid) {
+  <p>All signatures are valid, here are the details:</p>
+} @else {
+  <p>Fail to verify some signatures. Please check that you used the correct certificate and/or contact the cantonal administrator.</p>
+}
 
 <table class="mt-lg-3 mb-lg-4 table table-bordered">
   <tr>
-    <th>File name ({{ this.signatures?.length }} files)</th>
+    <th>File name ({{ this.signatures?.length }} file{{ this.signatures?.length !== 1 ? 's' : '' }})</th>
     <th>Signature check</th>
   </tr>
-  <tr *ngFor="let row of this.signatures">
-    <td>{{ row[0] }}</td>
-    <td>{{ row[1] ? '✅' : '❌' }}</td>
-  </tr>
+  @for (row of this.signatures; track row) {
+    <tr>
+      <td>{{ row[0] }}</td>
+      <td>{{ row[1] ? '✅' : '❌' }}</td>
+    </tr>
+  }
 </table>
 
-<div *ngIf="!isSignatureValid" class="alert alert-danger mt-2" role="alert">
-  <em class="bi bi-exclamation-circle-fill error-icon">
-    <div class="mt-2 ms-2 error-msg">
-      Error occurred during signatures validation. Please check logs.
-    </div>
-  </em>
-</div>
-<button (click)="downloadDecryptedPdfs()" [hidden]="!isSignatureValid" class="btn btn-primary">Save PDFs</button>
+@if (!isSignatureValid) {
+  <div class="alert alert-danger mt-2" role="alert">
+    <em class="bi bi-exclamation-circle-fill error-icon">
+      <div class="mt-2 ms-2 error-msg">
+        Error occurred during signatures validation. Please check logs.
+      </div>
+    </em>
+  </div>
+} @else {
+  <button (click)="downloadDecryptedPdfs()" class="btn btn-primary">Save PDFs</button>
+}

@@ -34,25 +34,26 @@ import ch.post.it.evoting.pdfverificationservice.backend.process.phase.PhaseServ
 public class SignatureCheckService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SignatureCheckService.class);
+
 	private final WorkingStorageRepository workingStorageRepository;
 	private final PhaseService phaseService;
-	private final CertificateFactory factory;
+	private final CertificateFactory certificateFactory;
 
 	public SignatureCheckService(final WorkingStorageRepository workingStorageRepository, final PhaseService phaseService,
-			final CertificateFactory factory) {
+			final CertificateFactory certificateFactory) {
 		this.workingStorageRepository = workingStorageRepository;
 		this.phaseService = phaseService;
-		this.factory = factory;
+		this.certificateFactory = certificateFactory;
 	}
 
 	public ImmutableMap<String, Boolean> checkSignature() {
 		checkState(Phase.SIGNATURE_CHECK.equals(phaseService.getSessionPhase()));
 
 		final X509Certificate certificate = getCertificate();
-		final ImmutableMap<String, Boolean> signatures = workingStorageRepository.getDecryptedPdfsPathList().stream()
+		final ImmutableMap<String, Boolean> signatures = workingStorageRepository.getDecryptedPDFsPathList().stream()
 				.collect(ImmutableMap.toImmutableMap(
-						decryptedPdfAndP7Path -> decryptedPdfAndP7Path.pdf().getFileName().toString(),
-						decryptedPdfAndP7Path -> checkSignature(decryptedPdfAndP7Path.pdf(), decryptedPdfAndP7Path.p7(), certificate)
+						decryptedPDFAndP7Path -> decryptedPDFAndP7Path.pdf().getFileName().toString(),
+						decryptedPDFAndP7Path -> checkSignature(decryptedPDFAndP7Path.pdf(), decryptedPDFAndP7Path.p7(), certificate)
 				));
 
 		LOGGER.info("Signature of the encrypted PDFs checked.");
@@ -63,7 +64,7 @@ public class SignatureCheckService {
 	private X509Certificate getCertificate() {
 		try {
 			final InputStream is = new ByteArrayInputStream(workingStorageRepository.loadCertificate().elements());
-			return (X509Certificate) factory.generateCertificate(is);
+			return (X509Certificate) certificateFactory.generateCertificate(is);
 		} catch (final CertificateException e) {
 			throw new SignatureCheckServiceException(e);
 		}
@@ -82,7 +83,7 @@ public class SignatureCheckService {
 					.allMatch(signerInformation -> {
 						try {
 							final boolean verify = signerInformation.verify(verifier);
-							LOGGER.info("Signature of pdf checked. [filename: {}, signatureCheck: {}]", data.getFileName(), verify);
+							LOGGER.info("Signature of PDF checked. [filename: {}, signatureCheck: {}]", data.getFileName(), verify);
 							return verify;
 						} catch (final CMSException e) {
 							return false;

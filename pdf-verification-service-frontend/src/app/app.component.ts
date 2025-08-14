@@ -1,23 +1,20 @@
 /*
  * (c) Copyright 2025 Swiss Post Ltd.
  */
-import {Component, OnInit} from '@angular/core';
+import {Component} from '@angular/core';
 import {PhaseService} from "./phase/phase.service";
-import {Phase} from "./app.module";
+import {Phase} from "./phase/phase";
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   standalone: false
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
 
   protected readonly Phase = Phase;
 
   constructor(protected phase: PhaseService) {
-  }
-
-  ngOnInit(): void {
   }
 
   get certificateSelectionState() {
@@ -41,7 +38,6 @@ export class AppComponent implements OnInit {
     }
   }
 }
-
 
 enum ActivationState {
   selected = 'active',

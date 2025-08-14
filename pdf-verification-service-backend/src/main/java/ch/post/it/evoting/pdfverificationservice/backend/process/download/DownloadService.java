@@ -43,23 +43,23 @@ public class DownloadService {
 	public ImmutableByteArray download() {
 		checkState(Phase.SIGNATURE_CHECK.equals(phaseService.getSessionPhase()));
 
-		LOGGER.info("Creating zip file with decrypted pdfs and signatures");
+		LOGGER.debug("Creating zip file with decrypted PDFs and signatures...");
 
 		final ByteArrayOutputStream baos = new ByteArrayOutputStream();
 		final ZipOutputStream zos = new ZipOutputStream(baos);
 
 		try (baos; zos) {
-			workingStorageRepository.getDecryptedPdfsPathList().forEach(decryptedPdfAndP7Path -> {
+			workingStorageRepository.getDecryptedPDFsPathList().forEach(decryptedPDFAndP7Path -> {
 
-				final Path pdf = decryptedPdfAndP7Path.pdf();
-				final Path signature = decryptedPdfAndP7Path.p7();
+				final Path pdf = decryptedPDFAndP7Path.pdf();
+				final Path signature = decryptedPDFAndP7Path.p7();
 
-				try (final InputStream fisPdf = Files.newInputStream(pdf, READ);
+				try (final InputStream fisPDF = Files.newInputStream(pdf, READ);
 						final InputStream fisSignature = Files.newInputStream(signature, READ)) {
 
 					final String pdfZipPath = PDF_DIRECTORY.resolve(pdf.getFileName()).toString();
 					zos.putNextEntry(new ZipEntry(pdfZipPath.replace("\\", ZIP_PATH_SEPARATOR)));
-					fisPdf.transferTo(zos);
+					fisPDF.transferTo(zos);
 					zos.closeEntry();
 
 					final String signatureZipPath = SIGNATURE_DIRECTORY.resolve(signature.getFileName()).toString();
@@ -68,7 +68,7 @@ public class DownloadService {
 					zos.closeEntry();
 
 				} catch (final IOException e) {
-					LOGGER.error("Cannot create zip entry. [pdfZipPath: {}, signatureZipPath: {}]", pdf, signature, e);
+					LOGGER.error("Cannot create zip entry. [pdfZipPath: {}, signatureZipPath: {}]", pdf, signature);
 					throw new UncheckedIOException(e);
 				}
 			});
@@ -77,6 +77,8 @@ public class DownloadService {
 			LOGGER.error("Zipping failed.");
 			throw new UncheckedIOException(e);
 		}
+
+		LOGGER.info("Created zip file with decrypted PDFs and signatures.");
 		return new ImmutableByteArray(baos.toByteArray());
 	}
 }

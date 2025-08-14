@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.pdfverificationservice.backend.process;
 
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.ARCHIVE_CONTAINS_TOO_MANY_FILES;
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.ARCHIVE_WITH_SAME_NAME;
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.MISSING_P7;
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.MISSING_PDF;
+import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.ARCHIVE_CONTAINS_TOO_MANY_FILES;
+import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.ARCHIVE_WITH_SAME_NAME;
+import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.MISSING_P7;
+import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.MISSING_PDF;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -105,14 +105,14 @@ public class WorkingStorageRepository {
 		return fileRepository.readFile(Path.of(CERTIFICATE_FILE)).orElseThrow();
 	}
 
-	public void saveEncryptedPdf(final String fileName, final ImmutableByteArray fileContent) {
+	public void saveEncryptedPDF(final String fileName, final ImmutableByteArray fileContent) {
 		checkNotNull(fileName);
 		checkArgument(!fileName.isEmpty());
 		checkNotNull(fileContent);
 		fileRepository.writeFile(Path.of(ENCRYPTED_PDFS_DIRECTORY).resolve(fileName), fileContent);
 	}
 
-	public void saveDecryptedPdf(final String zipName, final String fileName, final InputStream fileContent) {
+	public void saveDecryptedPDF(final String zipName, final String fileName, final InputStream fileContent) {
 		checkNotNull(zipName);
 		checkArgument(!zipName.isEmpty());
 		checkNotNull(fileName);
@@ -120,37 +120,37 @@ public class WorkingStorageRepository {
 		checkNotNull(fileContent);
 		final Path zipDirectory = Path.of(DECRYPTED_PDFS_DIRECTORY).resolve(zipName);
 		if (Files.exists(zipDirectory.getParent())) {
-			throw new PdfException(ARCHIVE_WITH_SAME_NAME, zipName);
+			throw new PDFException(ARCHIVE_WITH_SAME_NAME, zipName);
 		}
 		fileRepository.createDirectory(zipDirectory);
 		fileRepository.writeFile(zipDirectory.resolve(fileName), fileContent);
 	}
 
-	public ImmutableList<Path> getEncryptedPdfsPathList() {
+	public ImmutableList<Path> getEncryptedPDFsPathList() {
 		return fileRepository.listFiles(Path.of(ENCRYPTED_PDFS_DIRECTORY)).stream()
 				.filter(Files::isRegularFile)
 				.collect(ImmutableList.toImmutableList());
 	}
 
-	public ImmutableList<DecryptedPdfAndP7Path> getDecryptedPdfsPathList() {
+	public ImmutableList<DecryptedPDFAndP7Path> getDecryptedPDFsPathList() {
 		return fileRepository.listFiles(Path.of(DECRYPTED_PDFS_DIRECTORY)).stream()
 				.filter(Files::isDirectory)
 				.map(dir -> {
 					final ImmutableList<Path> paths = fileRepository.listFiles(Path.of(DECRYPTED_PDFS_DIRECTORY).resolve(dir.getFileName()));
 					if (paths.size() > 2) {
-						throw new PdfException(ARCHIVE_CONTAINS_TOO_MANY_FILES, dir.getFileName().toString());
+						throw new PDFException(ARCHIVE_CONTAINS_TOO_MANY_FILES, dir.getFileName().toString());
 					}
 					final Path pdf = paths.stream().filter(path -> path.getFileName().toString().endsWith(".pdf")).findFirst().orElseThrow(
-							() -> new PdfException(MISSING_PDF, dir.getFileName().toString()));
+							() -> new PDFException(MISSING_PDF, dir.getFileName().toString()));
 					final Path p7 = paths.stream().filter(path -> path.getFileName().toString().endsWith(".p7")).findFirst().orElseThrow(
-							() -> new PdfException(MISSING_P7, dir.getFileName().toString()));
-					return new DecryptedPdfAndP7Path(pdf, p7);
+							() -> new PDFException(MISSING_P7, dir.getFileName().toString()));
+					return new DecryptedPDFAndP7Path(pdf, p7);
 				})
 				.collect(ImmutableList.toImmutableList());
 	}
 
-	public record DecryptedPdfAndP7Path(Path pdf, Path p7) {
-		public DecryptedPdfAndP7Path {
+	public record DecryptedPDFAndP7Path(Path pdf, Path p7) {
+		public DecryptedPDFAndP7Path {
 			checkNotNull(pdf);
 			checkNotNull(p7);
 		}

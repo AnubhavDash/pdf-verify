@@ -3,14 +3,10 @@
  */
 
 import {Component, Input} from '@angular/core';
-import {ErrorType} from "../app.module";
-import {NgIf} from "@angular/common";
+import {ErrorType} from "./error-type";
 
 @Component({
   selector: 'app-error-widget',
-  imports: [
-    NgIf
-  ],
   templateUrl: './error-widget.component.html',
   standalone: true
 })
