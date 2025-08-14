@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.pdfverificationservice.backend.process.decryption;
 
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.ARCHIVE_CONTAINS_DIRECTORY;
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.ARCHIVE_IS_NOT_A_ZIP;
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.INVALID_PASSWORD;
+import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.ARCHIVE_CONTAINS_DIRECTORY;
+import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.ARCHIVE_IS_NOT_A_ZIP;
+import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.INVALID_PASSWORD;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -17,13 +17,12 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.GeneralSecurityException;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -39,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.common.SafePasswordHolder;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService;
-import ch.post.it.evoting.pdfverificationservice.backend.process.PdfException;
+import ch.post.it.evoting.pdfverificationservice.backend.process.PDFException;
 import ch.post.it.evoting.pdfverificationservice.backend.process.WorkingStorageRepository;
 import ch.post.it.evoting.pdfverificationservice.backend.process.phase.Phase;
 import ch.post.it.evoting.pdfverificationservice.backend.process.phase.PhaseService;
@@ -48,11 +47,14 @@ import ch.post.it.evoting.pdfverificationservice.backend.process.phase.PhaseServ
 public class DecryptionService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DecryptionService.class);
+	private static final String FILENAME_ZIP_AES_REGEX = "^(.*)\\.zip\\.aes$";
+
 	private final WorkingStorageRepository workingStorageRepository;
 	private final PhaseService phaseService;
 	private final StreamableSymmetricEncryptionDecryptionService symmetricEncryptionDecryptionService;
-	private final ExecutorService executorService = Executors.newSingleThreadExecutor();
-	private Progress decryptionProgress;
+	private final ExecutorService executorService;
+
+	private DecryptionProgress decryptionProgress;
 	private Future<?> decryptionTask;
 
 	public DecryptionService(final WorkingStorageRepository workingStorageRepository, final PhaseService phaseService) {
@@ -61,39 +63,41 @@ public class DecryptionService {
 		this.symmetricEncryptionDecryptionService = new StreamableSymmetricEncryptionDecryptionService(RandomFactory.createRandom(),
 				Argon2Factory.createArgon2(
 						Argon2Profile.STANDARD));
+		this.executorService = Executors.newSingleThreadExecutor();
 	}
 
-	public Progress decrypt(final SafePasswordHolder password) {
+	public DecryptionProgress decrypt(final SafePasswordHolder password) {
+		checkState(Phase.DECRYPTION.equals(phaseService.getSessionPhase()));
 		checkNotNull(password);
 		checkArgument(password.length() > 0, "Password must not be empty.");
 
-		if (decryptionTask == null) {
-			decryptionProgress = new Progress();
+		if (Objects.isNull(decryptionTask)) {
+			decryptionProgress = new DecryptionProgress();
 			final SafePasswordHolder copy = password.copy();
 			decryptionTask = executorService.submit(() -> {
 				try (copy) {
 					runDecryption(copy.get());
 				}
 			});
-			return decryptionProgress;
 		} else {
 			if (decryptionTask.isDone()) {
 				try {
 					decryptionTask.get();
 					decryptionProgress.markAsFinished();
+					phaseService.setPhase(Phase.SIGNATURE_CHECK);
 					return decryptionProgress;
-				} catch (InterruptedException e) {
-					throw new RuntimeException(e);
-				} catch (ExecutionException e) {
+				} catch (final InterruptedException e) {
+					Thread.currentThread().interrupt();
+					throw new IllegalStateException("The thread waiting for the decryption task was interrupted.", e);
+				} catch (final ExecutionException e) {
 					throw (RuntimeException) e.getCause();
 				} finally {
 					decryptionProgress = null;
 					decryptionTask = null;
 				}
-			} else {
-				return decryptionProgress;
 			}
 		}
+		return decryptionProgress;
 	}
 
 	/**
@@ -103,14 +107,13 @@ public class DecryptionService {
 	 */
 	@SuppressWarnings("java:S5042")
 	private void runDecryption(final char[] password) {
-		checkState(Phase.DECRYPTION.equals(phaseService.getSessionPhase()));
 
-		final ImmutableList<Path> encryptedPdfsPathList = workingStorageRepository.getEncryptedPdfsPathList();
-		decryptionProgress.setMaxItemsCount(encryptedPdfsPathList.size());
+		final ImmutableList<Path> encryptedPDFsPathList = workingStorageRepository.getEncryptedPDFsPathList();
+		decryptionProgress.setMaxItemsCount(encryptedPDFsPathList.size());
 
-		encryptedPdfsPathList.forEach(sourcePath -> {
-			final String fileName = sourcePath.getFileName().toString().replaceAll("^(.*)\\.zip\\.aes$", "$1");
-			LOGGER.info("Decrypting pdf. [filename: {}]", fileName);
+		encryptedPDFsPathList.forEach(sourcePath -> {
+			final String filename = sourcePath.getFileName().toString().replaceAll(FILENAME_ZIP_AES_REGEX, "$1");
+			LOGGER.debug("Decrypting PDF... [filename: {}]", filename);
 
 			try (final InputStream inputStream = Files.newInputStream(sourcePath)) {
 
@@ -123,21 +126,21 @@ public class DecryptionService {
 					while ((entry = zis.getNextEntry()) != null) {
 						if (entry.isDirectory()) {
 							LOGGER.error("The zip contains a directory. [directory: {}]", entry.getName());
-							throw new PdfException(ARCHIVE_CONTAINS_DIRECTORY, entry.getName());
+							throw new PDFException(ARCHIVE_CONTAINS_DIRECTORY, entry.getName());
 						}
-						workingStorageRepository.saveDecryptedPdf(fileName, entry.getName(), zis);
+						workingStorageRepository.saveDecryptedPDF(filename, entry.getName(), zis);
 						zis.closeEntry();
 					}
 				}
 
 				// Update the progress
 				decryptionProgress.increment();
-				LOGGER.info("Pdf decrypted. [filename: {}]", fileName);
+				LOGGER.info("PDF decrypted. [filename: {}]", filename);
 
 			} catch (final IOException e) {
 				if (e.getCause() instanceof GeneralSecurityException) {
-					LOGGER.error("The password is invalid. [filename: {}]", fileName);
-					throw new PdfException(INVALID_PASSWORD, fileName, e);
+					LOGGER.error("The password is invalid. [filename: {}]", filename);
+					throw new PDFException(INVALID_PASSWORD, filename, e);
 				} else {
 					LOGGER.error("An issue occurred during the decryption or during the decompression of the zip.");
 					throw new UncheckedIOException(e);
@@ -145,62 +148,25 @@ public class DecryptionService {
 			}
 		});
 
-		final Set<String> encryptedFilesCount = encryptedPdfsPathList.stream()
-				.map(path -> path.getFileName().toString().replaceAll("(.+?)\\.zip\\.aes$", "$1"))
+		validateDecryptedFilesCount(encryptedPDFsPathList);
+
+		LOGGER.info("All the PDFs have been successfully decrypted.");
+	}
+
+	private void validateDecryptedFilesCount(final ImmutableList<Path> encryptedPDFsPathList) {
+		final Set<String> encryptedFilesCount = encryptedPDFsPathList.stream()
+				.map(path -> path.getFileName().toString().replaceAll(FILENAME_ZIP_AES_REGEX, "$1"))
 				.collect(Collectors.toSet());
 
-		final Set<String> decryptedFilesCount = workingStorageRepository.getDecryptedPdfsPathList().stream()
-				.map(decryptedPdfAndP7Path -> decryptedPdfAndP7Path.pdf().getFileName().toString())
+		final Set<String> decryptedFilesCount = workingStorageRepository.getDecryptedPDFsPathList().stream()
+				.map(decryptedPDFAndP7Path -> decryptedPDFAndP7Path.pdf().getFileName().toString())
 				.collect(Collectors.toSet());
 
 		encryptedFilesCount.removeAll(decryptedFilesCount);
 		if (!encryptedFilesCount.isEmpty()) {
-			LOGGER.error("Those archives did not contain zip. [filename: {}]", encryptedFilesCount);
-			throw new PdfException(ARCHIVE_IS_NOT_A_ZIP, String.join(", ", encryptedFilesCount));
-		}
-
-		LOGGER.info("All the pdfs have been successfully decrypted.");
-
-		phaseService.setPhase(Phase.SIGNATURE_CHECK);
-	}
-
-	public Integer progress() {
-		if (decryptionProgress == null) {
-			return null;
-		}
-		return decryptionProgress.getProgress();
-	}
-
-	/**
-	 * Handle the decryption progress.
-	 */
-	public static class Progress {
-
-		private final AtomicInteger maxItemsCount = new AtomicInteger(0);
-		private final AtomicInteger currentItemsCount = new AtomicInteger(0);
-		private final AtomicBoolean isFinished = new AtomicBoolean(false);
-
-		public void setMaxItemsCount(final int maxItemsCount) {
-			this.maxItemsCount.set(maxItemsCount);
-		}
-
-		public void markAsFinished() {
-			isFinished.set(true);
-		}
-
-		public boolean isFinished() {
-			return isFinished.get();
-		}
-
-		public int getProgress() {
-			if (maxItemsCount.get() > 0) {
-				return (int) ((currentItemsCount.get() / (double) maxItemsCount.get()) * 100);
-			}
-			return 0;
-		}
-
-		public void increment() {
-			currentItemsCount.incrementAndGet();
+			final String encryptedFilesCountFormatted = String.join(", ", encryptedFilesCount);
+			LOGGER.error("These files are not zip files. [filenames: {}]", encryptedFilesCountFormatted);
+			throw new PDFException(ARCHIVE_IS_NOT_A_ZIP, encryptedFilesCountFormatted);
 		}
 	}
 }

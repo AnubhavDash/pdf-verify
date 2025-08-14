@@ -4,19 +4,19 @@
 
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {PdfSelectionComponent} from './pdf-selection.component';
+import {PDFSelectionComponent} from './pdf-selection.component';
 
 describe('PdfsUploadComponent', () => {
-  let component: PdfSelectionComponent;
-  let fixture: ComponentFixture<PdfSelectionComponent>;
+  let component: PDFSelectionComponent;
+  let fixture: ComponentFixture<PDFSelectionComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PdfSelectionComponent]
+      imports: [PDFSelectionComponent]
     })
       .compileComponents();
 
-    fixture = TestBed.createComponent(PdfSelectionComponent);
+    fixture = TestBed.createComponent(PDFSelectionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

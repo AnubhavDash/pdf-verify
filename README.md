@@ -24,12 +24,12 @@ The print office ensures the authenticity and integrity of the PDF Verification 
 The PDF Verification Service operates in three main steps:
 
 1. Import and Validation of Certificate
-  - The user imports the certificate that will be used to verify the digital signature. It is assumed that the user has a means to validate the trustworthiness of this certificate.
+   - The user imports the certificate that will be used to verify the digital signature. It is assumed that the user has a means to validate the trustworthiness of this certificate.
 2. Selection of Encrypted Files
-  - The user selects the ZIP files to be verified. Each ZIP archive must contain a PDF document and its corresponding digital signature in .p7 format, in accordance with the PKCS Cryptographic Message Syntax.
+   - The user selects the ZIP files to be verified. Each ZIP archive must contain a PDF document and its corresponding digital signature in .p7 format, in accordance with the PKCS Cryptographic Message Syntax.
 3. Decryption of ZIP file and Verification of Digital Signature
-  - The user provides the decryption password, which must have been received through a trusted channel. 
-  - The application then decrypts the ZIP archive, extracts the contents, and verifies the digital signature. Upon successful verification, the user can save the decrypted PDF.
+   - The user provides the decryption password, which must have been received through a trusted channel. 
+   - The application then decrypts the ZIP archive, extracts the contents, and verifies the digital signature. Upon successful verification, the user can save the decrypted PDF.
   
 ## Test Data
 

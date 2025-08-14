@@ -6,23 +6,33 @@
   <div class="container-fluid ">
     <div class="row gx-5">
       <div class="col-md-auto">
-        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+        <div aria-orientation="vertical" class="nav flex-column nav-pills" id="v-pills-tab" role="tablist">
           <a class="nav-link {{certificateSelectionState}}" id="certificate-upload" role="tab">1. Select certificate</a>
           <a class="nav-link {{pdfsSelectionState}}" id="pdfs-upload" role="tab">2. Select PDFs</a>
           <a class="nav-link {{decryptionState}}" id="pdfs-decryption" role="tab">3. Decrypt & verify signatures</a>
-          <button class="btn btn-outline-dark  mt-2" (click)="resetData()">Reset data</button>
+          <button (click)="resetData()" class="btn btn-outline-dark  mt-2">Reset data</button>
         </div>
       </div>
 
       <div class="col">
-        <div *ngIf="phase.currentPhase === null" class="pt-4">
-          <p>Backend is starting, please wait...</p>
-          <div class="spinner-border" role="status"></div>
-        </div>
-        <app-certificate-upload *ngIf="phase.currentPhase === Phase.CERTIFICATE_SELECTION"></app-certificate-upload>
-        <app-pdfs-upload *ngIf="phase.currentPhase === Phase.PDF_SELECTION"></app-pdfs-upload>
-        <app-pdfs-decryption *ngIf="phase.currentPhase === Phase.DECRYPTION"></app-pdfs-decryption>
-        <app-signature-check *ngIf="phase.currentPhase === Phase.SIGNATURE_CHECK"></app-signature-check>
+        @switch (phase.currentPhase) {
+          @case (Phase.CERTIFICATE_SELECTION) {
+            <app-certificate-upload></app-certificate-upload>
+          }
+          @case (Phase.PDF_SELECTION) {
+            <app-pdfs-upload></app-pdfs-upload>
+          }
+          @case (Phase.DECRYPTION) {
+            <app-pdfs-decryption></app-pdfs-decryption>
+          }
+          @case (Phase.SIGNATURE_CHECK) {
+            <app-signature-check></app-signature-check>
+          }
+          @case (null) {
+            <p>Backend is starting, please wait...</p>
+            <div class="spinner-border" role="status"></div>
+          }
+        }
       </div>
     </div>
   </div>

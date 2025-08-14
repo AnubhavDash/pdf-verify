@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.pdfverificationservice.backend.RouteConstants;
+import ch.post.it.evoting.pdfverificationservice.backend.process.RouteConstants;
 import ch.post.it.evoting.pdfverificationservice.backend.process.WorkingStorageRepository;
 
 @RestController

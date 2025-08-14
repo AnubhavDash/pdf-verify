@@ -15,10 +15,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 @SpringBootApplication
-public class PdfVerificationServiceBackendApplication {
+public class PDFVerificationServiceBackendApplication {
 
 	public static void main(final String[] args) {
-		SpringApplication.run(PdfVerificationServiceBackendApplication.class, args);
+		SpringApplication.run(PDFVerificationServiceBackendApplication.class, args);
 	}
 
 	@Bean

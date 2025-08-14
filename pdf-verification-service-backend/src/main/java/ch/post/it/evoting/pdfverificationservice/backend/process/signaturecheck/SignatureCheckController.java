@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.pdfverificationservice.backend.RouteConstants;
+import ch.post.it.evoting.pdfverificationservice.backend.process.RouteConstants;
 
 @RestController
 @RequestMapping(RouteConstants.BASE_PATH + "/signature-check")

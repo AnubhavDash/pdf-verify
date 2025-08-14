@@ -3,8 +3,9 @@
  */
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
-import {API_BASE_PATH, Phase} from '../app.module';
+import {API_BASE_PATH} from '../app.module';
 import {retry} from 'rxjs';
+import {Phase} from "./phase";
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +14,7 @@ export class PhaseService {
 
   private phase: Phase | null;
 
-  constructor(private http: HttpClient) {
+  constructor(private readonly http: HttpClient) {
     this.phase = null;
     this.update();
   }
@@ -30,8 +31,7 @@ export class PhaseService {
   }
 
   reset() {
-
-    this.http.delete(`${API_BASE_PATH}/phase`).subscribe(value => {
+    this.http.delete(`${API_BASE_PATH}/phase`).subscribe(() => {
       this.phase = null;
       this.update();
     });

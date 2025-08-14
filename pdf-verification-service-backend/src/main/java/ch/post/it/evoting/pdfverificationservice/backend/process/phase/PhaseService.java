@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.pdfverificationservice.backend.process.phase;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -30,6 +32,7 @@ public class PhaseService {
 	}
 
 	public void setPhase(final Phase phase) {
+		checkNotNull(phase);
 		workingStorageRepository.putGlobalStorageKey(SESSION_PHASE_KEY, phase.name());
 		LOGGER.info("Changed current phase. [phase: {}]", phase);
 	}

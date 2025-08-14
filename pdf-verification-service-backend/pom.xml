@@ -112,7 +112,7 @@
 				<version>${spring-boot-maven-plugin.version}</version>
 				<configuration>
 					<!-- The main class to start by executing java -jar -->
-					<mainClass>ch.post.it.evoting.pdfverificationservice.backend.PdfVerificationServiceBackendApplication</mainClass>
+					<mainClass>ch.post.it.evoting.pdfverificationservice.backend.PDFVerificationServiceBackendApplication</mainClass>
 					<classifier>runnable</classifier>
 				</configuration>
 				<executions>

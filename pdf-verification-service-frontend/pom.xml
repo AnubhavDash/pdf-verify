@@ -18,6 +18,10 @@
 
   <name>PDF Verification Service - Frontend</name>
 
+  <properties>
+    <sonar.sources>src/app</sonar.sources>
+  </properties>
+
   <build>
     <plugins>
       <plugin>
@@ -85,6 +89,5 @@
       </plugin>
     </plugins>
   </build>
-
 </project>
 

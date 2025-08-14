@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.pdfverificationservice.backend.process.certificateselection;
 
-import static ch.post.it.evoting.pdfverificationservice.backend.process.PdfException.errorType.INVALID_CERTIFICATE;
+import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.INVALID_CERTIFICATE;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -25,7 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
-import ch.post.it.evoting.pdfverificationservice.backend.process.PdfException;
+import ch.post.it.evoting.pdfverificationservice.backend.process.PDFException;
 import ch.post.it.evoting.pdfverificationservice.backend.process.PemConverterService;
 import ch.post.it.evoting.pdfverificationservice.backend.process.WorkingStorageRepository;
 import ch.post.it.evoting.pdfverificationservice.backend.process.phase.Phase;
@@ -35,6 +35,7 @@ import ch.post.it.evoting.pdfverificationservice.backend.process.phase.PhaseServ
 public class CertificateSelectionService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(CertificateSelectionService.class);
+
 	private final WorkingStorageRepository workingStorageRepository;
 	private final PemConverterService pemConverterService;
 	private final PhaseService phaseService;
@@ -62,20 +63,26 @@ public class CertificateSelectionService {
 					LocalDateTimeUtils.format(certificate.getNotAfter().toInstant()),
 					extractFingerprint(certificate)
 			);
-			LOGGER.info("Successful parse the certificate. [certificateInfo: {}]", certificateInformationDto);
+			LOGGER.info("Successfully parsed the certificate. [certificateInfo: {}]", certificateInformationDto);
 			workingStorageRepository.createNewStorage();
-			LOGGER.info("Successful create the new storage.");
+			LOGGER.info("Successfully created the new storage.");
 			workingStorageRepository.saveCertificate(ImmutableByteArray.of(certificateFile.getBytes()));
 			LOGGER.info("Certificate saved.");
 			return certificateInformationDto;
 
 		} catch (final PemConverterService.PemConverterException e) {
 			LOGGER.error("The certificate is invalid. [filename: {}]", certificateFile.getOriginalFilename());
-			throw new PdfException(INVALID_CERTIFICATE);
+			throw new PDFException(INVALID_CERTIFICATE);
 		} catch (final IOException e) {
 			LOGGER.error("An unexpected IO error occurred. [filename: {}]", certificateFile.getOriginalFilename());
 			throw new UncheckedIOException(e);
 		}
+	}
+
+	public void validateCertificate() {
+		checkState(Phase.CERTIFICATE_SELECTION.equals(phaseService.getSessionPhase()));
+		LOGGER.info("The user has validated the certificate.");
+		phaseService.setPhase(Phase.PDF_SELECTION);
 	}
 
 	private String extractFingerprint(final X509Certificate certificate) {
@@ -100,11 +107,5 @@ public class CertificateSelectionService {
 				sha256Fingerprint);
 
 		return sha256Fingerprint;
-	}
-
-	public void validateCertificate() {
-		checkState(Phase.CERTIFICATE_SELECTION.equals(phaseService.getSessionPhase()));
-		LOGGER.info("The user has validated the certificate.");
-		phaseService.setPhase(Phase.PDF_SELECTION);
 	}
 }

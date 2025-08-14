@@ -6,17 +6,16 @@ import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {PhaseService} from "../phase/phase.service";
 import {HttpClient} from "@angular/common/http";
-import {API_BASE_PATH, ErrorType, getErrorTypeFromString} from "../app.module";
-import {NgIf} from "@angular/common";
-import {interval, retry, switchMap, takeWhile, tap, timer} from "rxjs";
+import {API_BASE_PATH} from "../app.module";
+import {retry, timer} from "rxjs";
 import {ErrorWidgetComponent} from "../error-widget/error-widget.component";
+import {ErrorType, getErrorTypeFromString} from "../error-widget/error-type";
 
 @Component({
   selector: 'app-pdfs-decryption',
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    NgIf,
     ErrorWidgetComponent
   ],
   templateUrl: './decryption.component.html',
@@ -31,7 +30,7 @@ export class DecryptionComponent {
   showPassword: boolean = false;
   decryptionProgress: number = 0;
 
-  constructor(private fb: FormBuilder, public phase: PhaseService, private http: HttpClient) {
+  constructor(private readonly fb: FormBuilder, public phase: PhaseService, private readonly http: HttpClient) {
     this.importForm = this.fb.group({
       // eslint-disable-next-line @typescript-eslint/unbound-method
       password: ['', [Validators.required]]

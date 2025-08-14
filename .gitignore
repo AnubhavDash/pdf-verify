@@ -93,3 +93,5 @@ fabric.properties
 
 # JPA buddy
 .idea/jpa-buddy.xml
+
+logs
