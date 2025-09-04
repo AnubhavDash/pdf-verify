@@ -101,7 +101,7 @@ public class CertificateSelectionService {
 		}
 
 		final byte[] digest = messageDigest.digest(encodedCertificate);
-		final String sha256Fingerprint = HexFormat.ofDelimiter(":").formatHex(digest).toUpperCase(Locale.ENGLISH);
+		final String sha256Fingerprint = HexFormat.of().formatHex(digest).toLowerCase(Locale.ENGLISH);
 
 		LOGGER.info("Certificate fingerprint calculated. [certificate: {}, fingerprint: {}]", certificate.getSubjectX500Principal().getName(),
 				sha256Fingerprint);
