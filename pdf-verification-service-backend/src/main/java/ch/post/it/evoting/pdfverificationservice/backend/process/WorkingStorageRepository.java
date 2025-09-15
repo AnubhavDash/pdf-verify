@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.pdfverificationservice.backend.process;
 
+import static ch.post.it.evoting.pdfverificationservice.backend.process.FileNameValidation.validate;
 import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.ARCHIVE_CONTAINS_TOO_MANY_FILES;
 import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.ARCHIVE_WITH_SAME_NAME;
 import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.MISSING_P7;
@@ -109,7 +110,10 @@ public class WorkingStorageRepository {
 		checkNotNull(fileName);
 		checkArgument(!fileName.isEmpty());
 		checkNotNull(fileContent);
-		fileRepository.writeFile(Path.of(ENCRYPTED_PDFS_DIRECTORY).resolve(fileName), fileContent);
+
+		final String validatedFileName = validate(fileName);
+
+		fileRepository.writeFile(Path.of(ENCRYPTED_PDFS_DIRECTORY).resolve(validatedFileName), fileContent);
 	}
 
 	public void saveDecryptedPDF(final String zipName, final String fileName, final InputStream fileContent) {
@@ -118,12 +122,16 @@ public class WorkingStorageRepository {
 		checkNotNull(fileName);
 		checkArgument(!fileName.isEmpty());
 		checkNotNull(fileContent);
-		final Path zipDirectory = Path.of(DECRYPTED_PDFS_DIRECTORY).resolve(zipName);
+
+		final String validatedZipName = validate(zipName);
+		final String validatedFileName = validate(fileName);
+
+		final Path zipDirectory = Path.of(DECRYPTED_PDFS_DIRECTORY).resolve(validatedZipName);
 		if (Files.exists(zipDirectory.getParent())) {
-			throw new PDFException(ARCHIVE_WITH_SAME_NAME, zipName);
+			throw new PDFException(ARCHIVE_WITH_SAME_NAME, validatedZipName);
 		}
 		fileRepository.createDirectory(zipDirectory);
-		fileRepository.writeFile(zipDirectory.resolve(fileName), fileContent);
+		fileRepository.writeFile(zipDirectory.resolve(validatedFileName), fileContent);
 	}
 
 	public ImmutableList<Path> getEncryptedPDFsPathList() {

@@ -14,7 +14,8 @@ public class PDFException extends RuntimeException {
 		ARCHIVE_CONTAINS_TOO_MANY_FILES,
 		ARCHIVE_WITH_SAME_NAME,
 		MISSING_PDF,
-		MISSING_P7
+		MISSING_P7,
+		UNEXPECTED_FILENAME
 	}
 
 	private final String fileName;

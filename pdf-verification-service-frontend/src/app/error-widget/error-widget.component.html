@@ -21,14 +21,14 @@
             Please try again from the beginning without the archive {{ fileName }}.
           }
           @case (ErrorType.ARCHIVE_CONTAINS_TOO_MANY_FILES) {
-            The archive {{ fileName }} is invalid. It contains a too many files.
+            The archive {{ fileName }} is invalid. It contains too many files.
             <br/>
             Please try again from the beginning without the archive {{ fileName }}.
           }
           @case (ErrorType.ARCHIVE_WITH_SAME_NAME) {
-            The archive {{ fileName }} is invalid. It contains a too many files.
+            The archive {{ fileName }} is given twice.
             <br/>
-            Please try again from the beginning without the archive {{ fileName }}.
+            Please try again from the beginning with a single {{ fileName }} archive.
           }
           @case (ErrorType.MISSING_P7) {
             The archive {{ fileName }} is invalid. The signature file is not present.
@@ -44,6 +44,11 @@
             The archive(s) {{ fileName }} is invalid. No zip present.
             <br/>
             Please try again from the beginning without this archive(s) {{ fileName }}.
+          }
+          @case (ErrorType.UNEXPECTED_FILENAME) {
+            The archive {{ fileName }} is invalid. It either has an unexpected filename or contains files with unexpected filenames.
+            <br/>
+            Please try again from the beginning without the archive {{ fileName }}.
           }
           @case (ErrorType.UNEXPECTED) {
             An unexpected error occurred. Please check logs.

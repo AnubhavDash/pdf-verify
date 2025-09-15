@@ -4,6 +4,7 @@
 package ch.post.it.evoting.pdfverificationservice.backend.process.pdfselection;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
+import static ch.post.it.evoting.pdfverificationservice.backend.process.FileNameValidation.validate;
 import static ch.post.it.evoting.pdfverificationservice.backend.process.PDFException.ErrorType.NO_VALID_FILE_SELECTED;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -30,12 +31,12 @@ public class PDFSelectionController {
 	}
 
 	@PostMapping(consumes = "multipart/form-data")
-	public void importCertificate(final MultipartRequest multipartRequest) {
+	public void importEncryptedPDFs(final MultipartRequest multipartRequest) {
 		checkNotNull(multipartRequest);
 
 		final ImmutableMap<String, byte[]> encryptedPDFs = multipartRequest.getFileMap().entrySet().stream()
 				.filter(kv -> kv.getKey().endsWith(".aes"))
-				.map(kv -> ImmutableMap.entry(kv.getKey(), kv.getValue()))
+				.map(kv -> ImmutableMap.entry(validate(kv.getKey()), kv.getValue()))
 				.collect(toImmutableMap(ImmutableMap.Entry::key, kv -> {
 					try {
 						return kv.value().getBytes();
