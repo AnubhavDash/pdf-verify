@@ -12,6 +12,7 @@ export enum ErrorType {
   MISSING_PDF = "MISSING_PDF",
   MISSING_P7 = "MISSING_P7",
   UNEXPECTED = "UNEXPECTED",
+  UNEXPECTED_FILENAME = "UNEXPECTED_FILENAME",
 }
 
 export function getErrorTypeFromString(errorString: string): ErrorType {
