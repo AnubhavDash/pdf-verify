@@ -1,5 +1,14 @@
 # Changelog
 
+## Release 1.5.2
+
+Release 1.5.2 is a minor patch containing the following changes:
+
+* Improved sanitization of file names.
+* Improved display of the certificate fingerprints.
+* Minor code improvements.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.1
 
 Release 1.5.1 is a minor patch containing the following changes:

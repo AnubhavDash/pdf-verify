@@ -9,7 +9,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.pdf-verification-service</groupId>
 		<artifactId>pdf-verification-service</artifactId>
-		<version>1.5.2.0-b0</version>
+		<version>1.5.2.0</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 
@@ -86,6 +86,30 @@
 							<goal>single</goal>
 						</goals>
 						<phase>package</phase>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<inherited>false</inherited>
+				<executions>
+					<execution>
+						<id>run-custom-script</id>
+						<phase>install</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<executable>bash</executable>
+							<arguments>
+								<argument>../reproducible-build/generateChecksum.sh</argument>
+								<argument>${parent.artifactId}</argument>
+								<argument>${parent.version}</argument>
+								<argument>../target</argument>
+								<argument>./target</argument>
+							</arguments>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
