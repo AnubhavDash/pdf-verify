@@ -96,3 +96,6 @@ fabric.properties
 
 logs
 output
+
+# Mise plugin
+.idea/mise.xml

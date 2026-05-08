@@ -1,5 +1,12 @@
 # Changelog
 
+## Release 1.5.3
+
+Release 1.5.3 is a minor patch containing the following changes:
+
+* Minor reproducibility improvements.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.2.1
 
 Release 1.5.2.1 is a minor maintenance patch containing the following changes:
