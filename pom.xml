@@ -8,7 +8,7 @@
 
 	<groupId>ch.post.it.evoting.pdf-verification-service</groupId>
 	<artifactId>pdf-verification-service</artifactId>
-	<version>1.5.3.0-RC1</version>
+	<version>1.5.3.0</version>
 	<packaging>pom</packaging>
 
 	<name>PDF Verification Service</name>
@@ -45,7 +45,7 @@
 		<spring-boot-maven-plugin.version>3.5.13</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2026-05-08T16:26:20+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-05-12T15:32:18+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->
@@ -110,19 +110,34 @@
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 			</plugin>
-			<plugin>
-				<groupId>ch.post.it.evoting.hashgenerator</groupId>
-				<artifactId>hash-generator-maven-plugin</artifactId>
-				<version>${hash-generator-maven-plugin.version}</version>
-				<executions>
-					<execution>
-						<goals>
-							<goal>hash-generator</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<profile>
+			<id>hash-generation</id>
+			<activation>
+				<property>
+					<name>!skipHashGeneration</name>
+				</property>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>ch.post.it.evoting.hashgenerator</groupId>
+						<artifactId>hash-generator-maven-plugin</artifactId>
+						<version>${hash-generator-maven-plugin.version}</version>
+						<executions>
+							<execution>
+								<goals>
+									<goal>hash-generator</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>
