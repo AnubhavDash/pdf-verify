@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.5.3.1
+
+Release 1.5.3.1 is a minor patch containing the following:
+
+* Bump the e-voting-libraries version to 1.5.3.1.
+
 ## Release 1.5.3
 
 Release 1.5.3 is a minor patch containing the following changes:
