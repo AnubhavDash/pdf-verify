@@ -23,7 +23,7 @@
 		<domain.version>${project.version}</domain.version>
 		<e-voting-libraries.version>1.5.3.1</e-voting-libraries.version>
 		<guava.version>33.6.0-jre</guava.version>
-		<jackson.version>2.21.2</jackson.version>
+		<jackson.version>2.22.0</jackson.version>
 		<junit-jupiter.version>5.14.3</junit-jupiter.version>
 		<reproducible-build-maven-plugin.version>0.17.0</reproducible-build-maven-plugin.version>
 		<slf4j.version>2.0.17</slf4j.version>
